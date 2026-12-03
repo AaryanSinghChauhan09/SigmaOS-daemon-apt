@@ -1,10 +1,10 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! SigmaOS-daemon-apt — Privileged apt D-Bus daemon.
 //!
 //! Provides D-Bus IPC interface, Polkit privilege authorization checks,
 //! transaction queuing, and progress streaming for system package mutations.
 //!
-//! Inspired by Omarchy's security-first system daemons, Hyprland's privileged helper protocol,
+//! SigmaOS-native component's security-first system daemons, Hyprland's privileged helper protocol,
 //! and Catppuccin Mocha's structured diagnostic logging.
 //!
 //! Principles: fail-closed authorization, deterministic transaction queues, pure `std`, zero `unsafe`.
