@@ -6,6 +6,10 @@ authors = ["SigmaOS Team"]
 license = "GPL-3.0-or-later"
 description = "SigmaOS component following engineering principles"
 
+[lib]
+name = "sigmaos_daemon_apt"
+path = "src/lib.rs"
+
 [dependencies]
 anyhow = "1.0"
 thiserror = "1.0"

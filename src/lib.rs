@@ -24,17 +24,25 @@ pub enum DaemonError {
     LockAcquisitionFailed,
     QueueEmpty,
     InvalidStateTransition(String),
+    /// Filesystem failure during queue persistence.
+    Io(String),
+    /// A malformed line in the queue file (1-based line number).
+    CorruptLine(usize),
 }
 
 impl fmt::Display for DaemonError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::PermissionDenied(user) => write!(f, "polkit permission denied for caller '{user}'"),
+            Self::PermissionDenied(user) => {
+                write!(f, "polkit permission denied for caller '{user}'")
+            }
             Self::TransactionActive => write!(f, "another transaction is currently active"),
             Self::InvalidPackageName(pkg) => write!(f, "invalid package name: '{pkg}'"),
             Self::LockAcquisitionFailed => write!(f, "failed to acquire /var/lib/dpkg/lock"),
             Self::QueueEmpty => write!(f, "transaction queue is empty"),
             Self::InvalidStateTransition(msg) => write!(f, "illegal daemon transition: {msg}"),
+            Self::Io(e) => write!(f, "io error: {e}"),
+            Self::CorruptLine(n) => write!(f, "corrupt queue line {n}"),
         }
     }
 }
@@ -60,7 +68,12 @@ pub struct PackageOp {
 }
 
 impl PackageOp {
-    pub fn new(id: u64, op_type: OpType, pkgs: Vec<String>, caller_uid: u32) -> Result<Self, DaemonError> {
+    pub fn new(
+        id: u64,
+        op_type: OpType,
+        pkgs: Vec<String>,
+        caller_uid: u32,
+    ) -> Result<Self, DaemonError> {
         if pkgs.is_empty() {
             return Err(DaemonError::InvalidPackageName("empty target list".into()));
         }
@@ -84,7 +97,9 @@ pub enum DaemonState {
     Idle,
     Authorizing,
     AcquiringLock,
-    Processing { progress_pct: u8 },
+    Processing {
+        progress_pct: u8,
+    },
     Completed,
     Failed,
 }
@@ -113,7 +128,12 @@ impl AptDaemon {
         self.current_state
     }
 
-    pub fn submit_request(&mut self, caller_uid: u32, op_type: OpType, pkgs: Vec<String>) -> Result<u64, DaemonError> {
+    pub fn submit_request(
+        &mut self,
+        caller_uid: u32,
+        op_type: OpType,
+        pkgs: Vec<String>,
+    ) -> Result<u64, DaemonError> {
         // Enforce basic polkit check: uid 0 or typical wheel/sudo users
         if caller_uid != 0 && caller_uid > 10000 {
             return Err(DaemonError::PermissionDenied(format!("UID {caller_uid}")));
@@ -144,6 +164,78 @@ impl AptDaemon {
 
     pub fn queue_len(&self) -> usize {
         self.queue.len()
+    }
+
+    /// Snapshot of queued operations in FIFO order.
+    pub fn pending(&self) -> Vec<PackageOp> {
+        self.queue.iter().cloned().collect()
+    }
+
+    /// Persist the queue to `path`: a `next-id` header line followed by
+    /// one `op <id> <uid> <type> <pkg,pkg,...>` line per queued op.
+    pub fn save_to(&self, path: &std::path::Path) -> Result<(), DaemonError> {
+        let io = |e: std::io::Error| DaemonError::Io(e.to_string());
+        let mut out = format!("next-id {}\n", self.next_id);
+        for op in &self.queue {
+            let ty = match op.op_type {
+                OpType::Install => "install",
+                OpType::Remove => "remove",
+                OpType::Purge => "purge",
+                OpType::Upgrade => "upgrade",
+            };
+            out.push_str(&format!(
+                "op {} {} {} {}\n",
+                op.op_id,
+                op.caller_uid,
+                ty,
+                op.packages.join(",")
+            ));
+        }
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).map_err(io)?;
+        }
+        std::fs::write(path, out).map_err(io)
+    }
+
+    /// Load a queue written by [`AptDaemon::save_to`]. A missing file
+    /// yields an empty daemon; malformed lines are rejected.
+    pub fn load_from(path: &std::path::Path) -> Result<Self, DaemonError> {
+        let io = |e: std::io::Error| DaemonError::Io(e.to_string());
+        let text = match std::fs::read_to_string(path) {
+            Ok(t) => t,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Self::new()),
+            Err(e) => return Err(io(e)),
+        };
+        let mut daemon = Self::new();
+        for (lineno, line) in text.lines().enumerate() {
+            let bad = || DaemonError::CorruptLine(lineno + 1);
+            let f: Vec<&str> = line.split_whitespace().collect();
+            match f.as_slice() {
+                ["next-id", n] => {
+                    daemon.next_id = n.parse::<u64>().map_err(|_| bad())?;
+                }
+                ["op", id, uid, ty, pkgs] => {
+                    let op_type = match *ty {
+                        "install" => OpType::Install,
+                        "remove" => OpType::Remove,
+                        "purge" => OpType::Purge,
+                        "upgrade" => OpType::Upgrade,
+                        _ => return Err(bad()),
+                    };
+                    let packages: Vec<String> = pkgs.split(',').map(String::from).collect();
+                    let op = PackageOp::new(
+                        id.parse::<u64>().map_err(|_| bad())?,
+                        op_type,
+                        packages,
+                        uid.parse::<u32>().map_err(|_| bad())?,
+                    )
+                    .map_err(|_| bad())?;
+                    daemon.queue.push_back(op);
+                }
+                _ => return Err(bad()),
+            }
+        }
+        Ok(daemon)
     }
 }
 
@@ -188,7 +280,9 @@ mod tests {
     fn process_queue_lifecycle() {
         // Arrange
         let mut daemon = AptDaemon::new();
-        let id = daemon.submit_request(1000, OpType::Upgrade, vec!["libc6".into()]).unwrap();
+        let id = daemon
+            .submit_request(1000, OpType::Upgrade, vec!["libc6".into()])
+            .unwrap();
 
         // Act
         let processed = daemon.process_next().unwrap();
@@ -214,5 +308,57 @@ mod tests {
         let err = DaemonError::LockAcquisitionFailed;
         // Act & Assert
         assert_eq!(format!("{err}"), "failed to acquire /var/lib/dpkg/lock");
+    }
+
+    #[test]
+    fn queue_persistence_roundtrip() {
+        // Arrange
+        let mut daemon = AptDaemon::new();
+        daemon
+            .submit_request(0, OpType::Install, vec!["a".into(), "b".into()])
+            .unwrap();
+        daemon
+            .submit_request(1000, OpType::Remove, vec!["c".into()])
+            .unwrap();
+        let dir = std::env::temp_dir().join(format!("daemon-apt-test-{}", std::process::id()));
+        let path = dir.join("queue.db");
+
+        // Act
+        daemon.save_to(&path).unwrap();
+        let loaded = AptDaemon::load_from(&path).unwrap();
+
+        // Assert
+        assert_eq!(loaded.pending().len(), 2);
+        assert_eq!(loaded.pending()[0].packages, vec!["a", "b"]);
+        assert_eq!(loaded.pending()[1].op_type, OpType::Remove);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn load_missing_file_yields_empty_daemon() {
+        // Arrange
+        let path = std::env::temp_dir().join("daemon-apt-nonexistent-queue.db");
+
+        // Act
+        let daemon = AptDaemon::load_from(&path).unwrap();
+
+        // Assert
+        assert_eq!(daemon.queue_len(), 0);
+    }
+
+    #[test]
+    fn corrupt_line_is_rejected() {
+        // Arrange
+        let dir = std::env::temp_dir().join(format!("daemon-apt-bad-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("queue.db");
+        std::fs::write(&path, "next-id 1\ngarbage line\n").unwrap();
+
+        // Act & Assert
+        assert!(matches!(
+            AptDaemon::load_from(&path),
+            Err(DaemonError::CorruptLine(2))
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
