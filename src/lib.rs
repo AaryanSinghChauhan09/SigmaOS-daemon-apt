@@ -134,8 +134,10 @@ impl AptDaemon {
         op_type: OpType,
         pkgs: Vec<String>,
     ) -> Result<u64, DaemonError> {
-        // Enforce basic polkit check: uid 0 or typical wheel/sudo users
-        if caller_uid != 0 && caller_uid > 10000 {
+        // Basic uid gate: root plus regular users (uid >= 1000, SYS_UID_MAX).
+        // System uids 1-999 are denied — they must not mutate packages.
+        const SYS_UID_MAX: u32 = 999;
+        if caller_uid != 0 && caller_uid <= SYS_UID_MAX {
             return Err(DaemonError::PermissionDenied(format!("UID {caller_uid}")));
         }
         let id = self.next_id;
@@ -271,7 +273,7 @@ mod tests {
         // Arrange
         let mut daemon = AptDaemon::new();
         // Act
-        let err = daemon.submit_request(65534, OpType::Remove, vec!["nano".into()]);
+        let err = daemon.submit_request(100, OpType::Remove, vec!["nano".into()]);
         // Assert
         assert!(matches!(err, Err(DaemonError::PermissionDenied(_))));
     }
