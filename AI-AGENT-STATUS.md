@@ -8,16 +8,16 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-daemon-apt
 - **Description:** Privileged apt D-Bus daemon
-- **Implementation:** Rust crate — 2 source file(s), ~554 LOC
+- **Implementation:** Rust crate — 2 source file(s), ~556 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** docs: refresh AI-AGENT-STATUS.md (generated status, connections, agent rules) (2026-12-09)
+- **Last commit:** Fix inverted-risky uid gate in submit_request (2026-12-09)
 - **Working tree:** clean
 
 ## Connection status
 
 - **Origin:** https://github.com/AaryanSinghChauhan09/SigmaOS-daemon-apt.git
-- **Unpushed commits:** 5
+- **Unpushed commits:** 0
 - **Registry:** declared in COMPONENTS.toml
 - **Interconnect:** `tools-sigmaos.sh` present
 - **Provides:** —
