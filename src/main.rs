@@ -22,18 +22,23 @@ fn fail(msg: impl std::fmt::Display) -> ExitCode {
     ExitCode::FAILURE
 }
 
-fn usage() -> ! {
-    eprintln!(
-        "usage: daemon-apt [--queue PATH] <command>\n\
+const USAGE: &str = "usage: daemon-apt [--queue PATH] <command>\n\
          \n\
          commands:\n\
          \x20 submit <install|remove|purge|upgrade> <pkg...>\n\
          \x20 list\n\
          \x20 status\n\
          \x20 run\n\
-         \x20 stats"
-    );
+         \x20 stats";
+
+fn usage() -> ! {
+    eprintln!("{USAGE}");
     std::process::exit(2);
+}
+
+fn help() -> ! {
+    println!("{USAGE}");
+    std::process::exit(0);
 }
 
 fn queue_path(args: &[String]) -> Result<(PathBuf, Vec<String>), ExitCode> {
@@ -95,7 +100,7 @@ fn save(daemon: &AptDaemon, path: &Path) -> Result<(), ExitCode> {
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|a| a == "--help" || a == "-h") {
-        usage();
+        help();
     }
     let (path, rest) = match queue_path(&args) {
         Ok(v) => v,
