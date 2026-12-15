@@ -10,12 +10,4 @@ description = "Privileged apt D-Bus daemon"
 name = "sigmaos_daemon_apt"
 path = "src/lib.rs"
 
-[dependencies]
-anyhow = "1.0"
-thiserror = "1.0"
-log = "0.4"
-env_logger = "0.10"
-serde = { version = "1.0", features = ["derive"] }
-toml = "0.8"
-
 [dev-dependencies]
