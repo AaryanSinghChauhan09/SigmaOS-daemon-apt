@@ -1,6 +1,6 @@
 ---
 name: sigmaos-daemon-apt-maintenance
-description: Maintain SigmaOS-daemon-apt (system): Privileged apt D-Bus daemon
+description: "Maintain SigmaOS-daemon-apt (system): Privileged apt D-Bus daemon"
 ---
 
 # SigmaOS-daemon-apt Maintenance & Parity Skill
