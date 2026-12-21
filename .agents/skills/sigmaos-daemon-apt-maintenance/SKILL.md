@@ -19,18 +19,18 @@ Use this skill whenever modifying `SigmaOS-daemon-apt` code, tests, manifests, o
 | **Category** | Package Management |
 | **Language** | unknown |
 | **License** | GPL-3.0-or-later |
-| **Tier** | Not recorded |
+| **Tier** | Tier 2 |
 | **Provides** | None declared |
 | **Depends on** | None declared |
 
 ## 2. Current Status
 
-- **Working State:** Not recorded
-- **Maturity:** Not recorded
-- **Test Evidence:** Not recorded
-- **Next Milestone:** Not recorded
-- **CI Workflows:** Not recorded
-- **Git State:** Not recorded
+- **Working State:** Implemented — see STATUS.md
+- **Maturity:** Implemented
+- **Test Evidence:** 6 unit tests passing with cargo test --offline
+- **Next Milestone:** zbus D-Bus service export and systemd unit
+- **CI Workflows:** ci.yml
+- **Git State:** `main` @ 1bf67da; uncommitted changes present
 
 ## 3. Rules & Guidelines
 
