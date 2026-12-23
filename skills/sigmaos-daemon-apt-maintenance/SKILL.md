@@ -21,7 +21,7 @@ Use this skill whenever modifying `SigmaOS-daemon-apt` code, tests, manifests, o
 | **License** | GPL-3.0-or-later |
 | **Tier** | Tier 2 |
 | **Provides** | None declared |
-| **Depends on** | None declared |
+| **Depends on** | "SigmaOS-common", "SigmaOS-packages", "SigmaOS-system" |
 
 ## 2. Current Status
 
