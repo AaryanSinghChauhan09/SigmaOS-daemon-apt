@@ -1,6 +1,7 @@
 [component]
 name = "SigmaOS-daemon-apt"
 description = "Privileged apt D-Bus daemon"
+language = "rust"
 license = "GPL-3.0-or-later"
 version = "0.1.0"
 tier = 2
