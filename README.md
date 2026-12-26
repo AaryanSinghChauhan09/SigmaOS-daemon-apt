@@ -1,7 +1,7 @@
 # SigmaOS-daemon-apt
 
 - **Description:** Privileged apt D-Bus daemon
-- **Language:** Rust · **Maturity:** Implemented
+- **Language:** rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 2 source file(s), ~561 non-empty LOC
 - **Tests:** `tests/` present
 - **Depends on:** `SigmaOS-common`, `SigmaOS-packages`, `SigmaOS-system`
@@ -70,4 +70,4 @@ rather than hand-editing._
 
 ## Depends on
 
-- [SigmaOS-system](https://github.com/AaryanSinghChauhan09/SigmaOS-system) — Base system orchestration, process supervision, and resource management
+- [SigmaOS-packages](https://github.com/AaryanSinghChauhan09/SigmaOS-packages) — declared dependency
