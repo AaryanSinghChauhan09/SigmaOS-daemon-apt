@@ -71,3 +71,4 @@ rather than hand-editing._
 ## Depends on
 
 - [SigmaOS-packages](https://github.com/AaryanSinghChauhan09/SigmaOS-packages) — declared dependency
+- [SigmaOS-system](https://github.com/AaryanSinghChauhan09/SigmaOS-system) — declared dependency
