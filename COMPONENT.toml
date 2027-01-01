@@ -11,7 +11,7 @@ contract_version = "1.0.0"
 principles = ["DRY", "KISS", "SOLID", "Arrange-Act-Assert", "Pristine-Sources"]
 
 [contract]
-provides = []
+provides = ["apt-dbus-daemon", "privileged-apt", "package-install-dbus", "package-update-dbus"]
 depends_on = ["SigmaOS-common", "SigmaOS-packages", "SigmaOS-system"]
 
 [maturity]
