@@ -89,7 +89,7 @@ Section: utils
 Priority: optional
 Depends: libc6
 Description: Privileged apt D-Bus daemon
- Privileged apt D-Bus daemon
+ SigmaOS component: Privileged apt D-Bus daemon
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
