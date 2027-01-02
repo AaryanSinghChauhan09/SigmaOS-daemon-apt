@@ -11,7 +11,7 @@ Apply this skill when aligning `SigmaOS-daemon-apt` (`Package Management & Distr
 
 - **Debian Benchmark:** Debian `trixie` `dpkg`, `apt` 3.0 EDSP, `deb822` `.sources` with `signed-by=`, `sbuild`, `piuparts`, `autopkgtest`, and `SOURCE_DATE_EPOCH`
 - **Linux Mint Benchmark:** Arch `pacman`/`libalpm`, Mint `mintupdate`/`apt-mint`, Fedora `dnf5`/`rpm-ostree`, Gentoo `portage`/`USE` flags, and CachyOS `x86-64-v3` repo tuning
-- **Contract:** `provides`: none · `depends_on`: `SigmaOS-common`, `SigmaOS-packages`, `SigmaOS-system`
+- **Contract:** `provides`: `apt-dbus-daemon`, `privileged-apt`, `package-install-dbus`, `package-update-dbus` · `depends_on`: `SigmaOS-common`, `SigmaOS-packages`, `SigmaOS-system`
 
 ## 2. Debian-Derived Engineering Practices
 
@@ -38,6 +38,7 @@ Apply this skill when aligning `SigmaOS-daemon-apt` (`Package Management & Distr
 - **`dpkg-trigger` deferred hook batching:** coalesce repeated post-install updates (icon caches, MIME DB, initramfs, ldconfig) into idempotent triggers rather than running N times per transaction.
 - **`apt-pinning` & `needrestart` upgrade safety:** honor explicit suite/pocket priorities (`trixie` vs `trixie-sigmaos`) and signal reboot-required / service-restart state atomically after upgrades.
 - **`debsums` & `dpkg-statoverride` integrity:** verify installed file checksums and preserve explicit admin permission overrides across upgrades.
+- **`DEBIAN-GAPS.md` & `verify-deb-policy.sh` gap tracking:** maintain `DEBIAN-GAPS.md` (via `SigmaOS/scripts/generate_debian_gaps_md.py`) and verify built `.deb` packages against `SigmaOS-pkgs-deb/tests/verify-deb-policy.sh` (control fields, DEP-5 `copyright`, compressed changelogs/manpages, and `DEBIAN/conffiles`).
 
 ## 3. Packaging, FHS & Identity Rules
 
