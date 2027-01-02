@@ -61,7 +61,7 @@ trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "${STAGE}/DEBIAN" \
          "${STAGE}/usr/bin" \
          "${STAGE}/usr/share/doc/sigmaos-daemon-apt"
-install -m 755 "target/${TARGET_SUBDIR}${PROFILE}/sigmaos-daemon-apt" \
+install -m 755 "target/${TARGET_SUBDIR}${PROFILE}/sigmaos_daemon_apt" \
         "${STAGE}/usr/bin/sigmaos-daemon-apt"
 install -m 644 debian/copyright \
         "${STAGE}/usr/share/doc/sigmaos-daemon-apt/copyright"
