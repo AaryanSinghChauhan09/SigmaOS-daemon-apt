@@ -2,6 +2,7 @@
 
 - [Home](Home.md)
 - [daemon-apt_Wiki](daemon-apt_Wiki.md) — SigmaOS-daemon-apt Component Wiki
+- [Development-Plan](Development-Plan.md) — SigmaOS-daemon-apt — Development Plan
 - [Regression-matrix](Regression-matrix.md) — SigmaOS-SigmaOS-daemon-apt — Regression Matrix
 - [SIGMAOS-DAEMON-APT_Wiki](SIGMAOS-DAEMON-APT_Wiki.md) — SigmaOS-SigmaOS-daemon-apt Component Wiki
 
